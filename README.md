@@ -373,6 +373,7 @@ dotfiles/
 | Snap window into a tile | hold `Ctrl` while dragging |
 | Switch windows on this workspace | `Alt+Tab` (apps on all workspaces: `Super+Tab`) |
 | New Firefox window / Claude here | `Super+B` / `Super+C` |
+| Fullscreen GIF while held (`~/.local/share/gifs/dam-damn.gif`) | hold `Shift+Super+D` |
 | Thai / English keyboard | `Super+Space` |
 | Record the screen | `Ctrl+Shift+Alt+R` |
 | Update with snapshots | `update`, then `snaps` to list them |

@@ -107,6 +107,8 @@ fstab uses `UUID=<btrfs fs uuid>`. Snapper snapshots only `/` (apt pre/post, kee
     `System_Monitor@bghome.gmail.com` is a stale enabled-list entry with no files; 31 drops it.
   - Own extension **`tidy-session@kkattmos`** (2026-11-01): `Super+B` = `firefox-esr --new-window`, `Super+C` = move
     Claude's single window to this workspace + `claude://claude.ai/new` (Claude has `SingleMainWindow`, no new windows).
+    `Shift+Super+D` (2026-11-12) = ffplay fullscreen `~/.local/share/gifs/dam-damn.gif` only while Shift+Super stay held
+    (50 ms modifier poll; shortcuts have no release event). The GIF was downloaded by hand from Tenor, not scripted.
     Wraps `EndSessionDialog.prototype._confirm` (all of Power Off/Restart/Log Out + countdown): focus Firefox, press
     `Shift+Alt+F12` via a Clutter virtual keyboard (OneTab "all windows" command; key set by hand in Firefox, F12 because
     Thai layout has no Latin letters), wait for one window titled `OneTab*`, then `request_quit()`; if that check fails,
@@ -148,7 +150,7 @@ fstab uses `UUID=<btrfs fs uuid>`. Snapper snapshots only `/` (apt pre/post, kee
 | `90-absorb-ubuntu.sh` | `sudo`, later | moves Debian onto p2 (btrfs device add/remove), deletes p3, grows p2; resumable |
 
 `dotfiles/` mirrors the live files: `zshrc`, `fastfetch/`, `cava/`, `nvim/lua/plugins/` (colorscheme, notebook, cpp,
-web, markdown, tty) + `nvim/.markdownlint-cli2.yaml`, `gnome-shell/extensions/`, `dconf/`, `gtk-4.0/`, `firefox/`, `onlyoffice/`, `systemd/`, `jupytext/`, `kitty/`, `applications/`,
+web, markdown, tty, csv) + `nvim/.markdownlint-cli2.yaml`, `gnome-shell/extensions/`, `dconf/`, `gtk-4.0/`, `firefox/`, `onlyoffice/`, `systemd/`, `jupytext/`, `kitty/`, `applications/`,
 `grub/`, `wayland-sessions/`, `polkit/` (Bitwarden's unlock action, copied verbatim from the app's `app.asar`).
 When the user tweaks the look by hand, copy the live file back into `dotfiles/` (`dconf dump` for dconf dirs;
 drop internal keys like `rounded-blur-found`, and for Tiling Shell keep only `layouts-json`/`selected-layouts`,
@@ -265,6 +267,11 @@ never `overridden-settings`).
   v74 copy kept at `~/.local/share/gnome-shell/blur-my-shell@aunetx.v74.bak`. Login timing: `journalctl --user -b`
   lines "extension is enabled" → "GNOME Shell started" (normal ~1-2 s). Debian's binaries have no frame pointers,
   so sysprof stacks are shallow; record a login from a TTY with `sudo sysprof-cli` (needs auth, file is root 0640).
+- **STM32CubeIDE 1.19.0 hangs on the splash ("Java Is Not Responding") when a `.ioc` editor was left open** (2026-11-04). At startup
+  `CubeMxEditor` waits on the AWT thread, which sits in `GTKEngine.native_get_gtk_setting` (Swing's GTK look and feel) on a futex, forever.
+  Fix = `-Dswing.systemlaf=javax.swing.plaf.nimbus.NimbusLookAndFeel` under `-vmargs` in `/opt/st/stm32cubeide_1.19.0/stm32cubeide.ini`
+  (by hand, not scripted). NOT Metal: ST's `DefaultSwingLookAndFeelManager` swaps the cross-platform L&F back to GTK. Thread dump without a JDK:
+  `kill -QUIT <java pid>`, output lands in `journalctl --user` (launched from the desktop). Use `pgrep -x java`; `pgrep -f` also matches your own shell.
 - **Windows on the external screen vanished after a workspace switch** (2026-10-24; GNOME 48.7 Wayland, DP monitor,
   `workspaces-only-on-primary=true`, so external-screen windows are on all workspaces). Cause: Blur my Shell v72
   `components/overview.js` patches `_finishWorkspaceSwitch` to `hide()` the actor of every window on a non-active

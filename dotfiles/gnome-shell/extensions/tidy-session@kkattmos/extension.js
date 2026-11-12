@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -47,6 +48,7 @@ export default class TidySessionExtension extends Extension {
         for (const [accel, run] of [
             ['<Super>b', () => Util.spawn(['firefox-esr', '--new-window'])],
             ['<Super>c', bringClaude],
+            ['<Shift><Super>d', () => this._holdGif()],
         ]) {
             const action = global.display.grab_accelerator(accel, Meta.KeyBindingFlags.NONE);
             if (action === Meta.KeyBindingAction.NONE) {
@@ -84,8 +86,41 @@ export default class TidySessionExtension extends Extension {
             Main.wm.allowKeybinding(Meta.external_binding_name_for_action(action), Shell.ActionMode.NONE);
         }
         this._actions = null;
+        if (this._gifPoll)
+            GLib.source_remove(this._gifPoll);
+        this._gifPoll = 0;
+        this._gif?.force_exit();
+        this._gif = null;
         this._keyboard?.run_dispose();
         this._keyboard = null;
+    }
+
+    // Shows the GIF only while Shift+Super stay held: shortcuts have no release event, so poll the modifiers.
+    _holdGif() {
+        if (this._gif)
+            return; // key repeat while held
+        const path = GLib.build_filenamev([GLib.get_user_data_dir(), 'gifs', 'dam-damn.gif']);
+        try {
+            this._gif = Gio.Subprocess.new(['ffplay', '-fs', '-loop', '0', '-an', '-loglevel', 'quiet', path],
+                Gio.SubprocessFlags.NONE);
+        } catch (e) {
+            console.error(e);
+            return;
+        }
+        const gif = this._gif;
+        gif.wait_async(null, () => {
+            if (this._gif === gif)
+                this._gif = null;
+        });
+        const SUPER = Clutter.ModifierType.SUPER_MASK | Clutter.ModifierType.MOD4_MASK;
+        this._gifPoll = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+            const mods = global.get_pointer()[2];
+            if (this._gif === gif && mods & SUPER && mods & Clutter.ModifierType.SHIFT_MASK)
+                return GLib.SOURCE_CONTINUE;
+            gif.force_exit();
+            this._gifPoll = 0;
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _press(keyvals) {
