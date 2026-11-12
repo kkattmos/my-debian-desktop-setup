@@ -103,7 +103,9 @@ grep -c "UUID=$FSUUID" /etc/fstab | xargs echo "fstab lines using the Btrfs UUID
 
 # ---------- 3. boot must unlock both devices while data is being moved ----------
 step "3. crypttab + initramfs: unlock both partitions with one passphrase"
-if [[ -e $OLDPART ]]; then
+# Only while the old partition still holds data: once step 5 is done, the initramfs hook leaves
+# it out (root no longer needs it) and this check would fail on a rerun.
+if [[ -e $OLDPART ]] && in_fs "/dev/mapper/$OLDNAME"; then
   crypttab_set \
     "$OLDNAME UUID=$OLDUUID debian luks,discard,keyscript=decrypt_keyctl" \
     "$NEW UUID=$NEWUUID debian luks,discard,initramfs,keyscript=decrypt_keyctl"
@@ -114,6 +116,14 @@ fi
 step "4. Add p2 to the Btrfs filesystem"
 in_fs "/dev/mapper/$NEW" || btrfs device add -f "/dev/mapper/$NEW" /
 btrfs filesystem show /
+# `btrfs device add` sends no udev event, so udev doesn't know p2 carries the filesystem UUID.
+# Without this, step 5 wiping the old superblock deletes /dev/disk/by-uuid/<fs uuid>; systemd then
+# sees the device of every fstab mount vanish and unmounts /home, /var/log, ... (ends the desktop session).
+NEWDM=$(basename "$(readlink -f "/dev/mapper/$NEW")")
+udevadm trigger --action=change "/sys/class/block/$NEWDM"
+udevadm settle
+grep -qx "$FSUUID" < <(blkid -p -o value -s UUID "/dev/mapper/$NEW") || die "udev/blkid do not see the Btrfs UUID on /dev/mapper/$NEW"
+[[ -e /dev/disk/by-uuid/$FSUUID ]] || die "/dev/disk/by-uuid/$FSUUID is missing - do not continue"
 
 if [[ $JOIN_ONLY == 1 ]]; then
   update-grub
