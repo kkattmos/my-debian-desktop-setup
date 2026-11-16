@@ -292,6 +292,8 @@ never `overridden-settings`).
 - **The Linux console can't show Nerd Font icons** (kernel fonts: max 512 glyphs, PSF only; missing chars show
   as a diamond). kmscon is not in Debian 13; fbterm has no true colour. Hence cage + kitty on tty logins.
   Not tested from Claude (no tty access): ask the user how it behaves.
+- **GNOME 48's built-in screen recorder has no audio at all** (screencastService.js pipelines are video-only).
+  10-system.sh installs Kooha + `gstreamer1.0-pulseaudio` (Kooha's sound source; not a dependency, and APT skips recommends).
 - **Ptyxis 48 can't draw images**: VTE 0.80 has sixel built in, but Ptyxis never calls
   `vte_terminal_set_enable_sixel` (DA1 reply `61;1;21;22;28`, no `4`), and VTE has no kitty graphics protocol.
 - Notebooks: jupytext.nvim's `output_extension = "auto"` makes it call `jupytext --to auto:...`, which fails on Colab

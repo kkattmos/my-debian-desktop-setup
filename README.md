@@ -106,7 +106,7 @@ appeared 10-60 s after login instead of ~2 s. `31-gnome-settings.sh` installs v7
   with one clean window instead of a crash-restore. One-time step: in Firefox, `about:addons` → gear →
   *Manage Extension Shortcuts* → OneTab → *Send all tabs in all windows to OneTab* = `Alt+Shift+F12`.
   If OneTab doesn't take the tabs (shortcut not set, pinned tabs), Firefox is left alone and restores them as before.
-- **Screen recording** built in: `Ctrl+Shift+Alt+R`.
+- **Screen recording**: Kooha (with desktop sound + mic). GNOME's built-in `Ctrl+Shift+Alt+R` records video only.
 
 ### Terminal and shell
 
@@ -375,7 +375,7 @@ dotfiles/
 | New Firefox window / Claude here | `Super+B` / `Super+C` |
 | Fullscreen GIF while held (`~/.local/share/gifs/dam-damn.gif`) | hold `Shift+Super+D` |
 | Thai / English keyboard | `Super+Space` |
-| Record the screen | `Ctrl+Shift+Alt+R` |
+| Record the screen | Kooha (with sound), or `Ctrl+Shift+Alt+R` (video only) |
 | Update with snapshots | `update`, then `snaps` to list them |
 | Docker / PhotoPrism on demand | `svc docker on`, `svc photoprism on` |
 | Notebook in Neovim | `nb x.ipynb` (kitty, inline plots), `Alt+Enter` run cell and go to the next, `\ra` run all |

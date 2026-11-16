@@ -136,6 +136,7 @@ PKGS=(
   fonts-cantarell fonts-noto-core fonts-thai-tlwg fonts-noto-color-emoji ibus
   # apps
   firefox-esr wireshark onlyoffice-desktopeditors
+  kooha gstreamer1.0-pulseaudio   # screen recorder with sound (GNOME 48's built-in one records video only)
   # desktop look (37-desktop-look.sh) + everyday tools that were added by hand after the first install
   papirus-icon-theme btop htop vlc pavucontrol gh xclip
   # Tailscale (your Seafile server is reached over the tailnet)
