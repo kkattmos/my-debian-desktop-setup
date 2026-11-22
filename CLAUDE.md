@@ -294,6 +294,10 @@ never `overridden-settings`).
   Not tested from Claude (no tty access): ask the user how it behaves.
 - **GNOME 48's built-in screen recorder has no audio at all** (screencastService.js pipelines are video-only).
   10-system.sh installs Kooha + `gstreamer1.0-pulseaudio` (Kooha's sound source; not a dependency, and APT skips recommends).
+- **AnyDesk can't share this desktop** (2026-11-22): on Linux it only captures X11; under GNOME Wayland it sees an empty
+  XWayland screen. 10-system.sh installs `gnome-remote-desktop` (RDP, Settings → System → Remote Desktop → Desktop Sharing;
+  iPad client = Microsoft Windows App). No GDM = no headless remote login, only sharing a logged-in session.
+  AnyDesk 8.1.1 was installed by hand on the laptop.
 - **Ptyxis 48 can't draw images**: VTE 0.80 has sixel built in, but Ptyxis never calls
   `vte_terminal_set_enable_sixel` (DA1 reply `61;1;21;22;28`, no `4`), and VTE has no kitty graphics protocol.
 - Notebooks: jupytext.nvim's `output_extension = "auto"` makes it call `jupytext --to auto:...`, which fails on Colab

@@ -107,6 +107,9 @@ appeared 10-60 s after login instead of ~2 s. `31-gnome-settings.sh` installs v7
   *Manage Extension Shortcuts* → OneTab → *Send all tabs in all windows to OneTab* = `Alt+Shift+F12`.
   If OneTab doesn't take the tabs (shortcut not set, pinned tabs), Firefox is left alone and restores them as before.
 - **Screen recording**: Kooha (with desktop sound + mic). GNOME's built-in `Ctrl+Shift+Alt+R` records video only.
+- **Remote desktop**: GNOME's own RDP sharing (AnyDesk can't capture a Wayland screen). Settings → System →
+  Remote Desktop → *Desktop Sharing* + *Remote Control*, set a login; connect from an iPad/PC with Microsoft's
+  *Windows App* to the laptop's LAN or Tailscale address. It shares the session you're logged into (no GDM, so no remote login).
 
 ### Terminal and shell
 
@@ -376,6 +379,7 @@ dotfiles/
 | Fullscreen GIF while held (`~/.local/share/gifs/dam-damn.gif`) | hold `Shift+Super+D` |
 | Thai / English keyboard | `Super+Space` |
 | Record the screen | Kooha (with sound), or `Ctrl+Shift+Alt+R` (video only) |
+| Remote desktop from iPad/PC | Settings → System → Remote Desktop, then *Windows App* (RDP) |
 | Update with snapshots | `update`, then `snaps` to list them |
 | Docker / PhotoPrism on demand | `svc docker on`, `svc photoprism on` |
 | Notebook in Neovim | `nb x.ipynb` (kitty, inline plots), `Alt+Enter` run cell and go to the next, `\ra` run all |
