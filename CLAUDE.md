@@ -20,7 +20,7 @@ https://claude.ai/artifact/F62ZrkQMFMyFxCmGKEMHXu (republish with the Artifact t
   user's password, so sudo steps and interactive prompts (Seafile login etc.) are still run by the user.
 
 ## Target machine
-- Laptop "420pc" (Dell Inspiron 14 5440): Intel Core 7 150U + NVIDIA GeForce MX570 A (not set up; runs on Intel), 32+ GB RAM, UEFI + Secure Boot, Realtek RTL8852BE Wi-Fi
+- Laptop "420pc" (Dell Inspiron 14 5440): Intel Core 7 150U + NVIDIA GeForce MX570 A (desktop runs on Intel; NVIDIA driver installed by hand, see Status), 32+ GB RAM, UEFI + Secure Boot, Realtek RTL8852BE Wi-Fi
   (rtw89 driver, needs `firmware-realtek`), Intel SOF audio, Goodix fingerprint reader `27c6:631c` (libfprint `goodixmoc`, in Debian 13), 1 TB NVMe `nvme0n1`, screen 2240×1400 (16:10), battery ~42 Wh (80% health).
 - User `kkattmos` (uid 1000). Chulalongkorn student: ChulaWiFi is WPA2-Enterprise PEAP/MSCHAPv2,
   domain match `wifi.it.chula.ac.th`, no CA cert (copied from the Ubuntu NetworkManager profile).
@@ -48,7 +48,7 @@ fstab uses `UUID=<btrfs fs uuid>`. Snapper snapshots only `/` (apt pre/post, kee
 - Tiling: **Tiling Shell** extension (Forge unmaintained, Pop Shell not packaged).
 - Login manager: **Ly 1.4.1** built from source with **Zig 0.16.0**, `-Denable_x11_support=false`
   (Ly is not packaged in Debian). Runs on tty2 (`ly@tty2.service`).
-- Firefox ESR, no Chrome. ONLYOFFICE, Docker CE, Tailscale from their official APT repos.
+- Firefox ESR, no Chrome in the scripts (the user installed Chrome by hand anyway, see Status). ONLYOFFICE, Docker CE, Tailscale from their official APT repos.
 - Docker and PhotoPrism are installed but OFF at boot; toggled with the `svc` zsh function.
 - PhotoPrism: native `.deb` (not Docker), SQLite, user service.
 - SeaDrive: **CLI** AppImage as a systemd **user** service + `loginctl enable-linger` (starts at boot).
@@ -164,7 +164,11 @@ never `overridden-settings`).
 - 31 (new extension list) has NOT been rerun on the laptop yet (needs sudo): the system default still lists only
   Tiling Shell; the user's own enabled-extensions value holds all of them, so nothing is broken.
 - **Ubuntu's p6 swap is still active** (32-check `!!`): the user must run `sudo bash 34-no-ubuntu-swap.sh` + reboot.
-- Also installed by hand, not scripted: claude-desktop (apt repo), discord, zoom, postman (snap), pysolfc.
+- Also installed by hand, not scripted: claude-desktop (apt repo), discord, zoom, postman (snap), pysolfc;
+  `google-chrome-stable` (.deb 2026-09-28, now via Google's `google-chrome.sources` repo);
+  **NVIDIA driver** (2026-10-28: `nvidia-open` + `nvidia-driver` + `nvidia-opencl-icd` from NVIDIA's CUDA repo
+  `cuda-debian13-x86_64.list`, 620.70 on 2026-12-01, DKMS module loaded; amd64 only, no i386 packages);
+  **Steam** (2026-12-01: i386 multiarch + `steam-installer` + `steam-devices`, Debian contrib).
 - GRUB theme installed by hand 2026-10-01 (same files/values as 38; running 38 changes nothing).
 - **`GRUB_DISABLE_OS_PROBER=false` is missing** from the laptop's `/etc/default/grub` (10-system.sh adds it;
   how it got lost is unknown, no backup), so Ubuntu has no GRUB entry. 32-check shows `GRUB os-prober off`.
@@ -298,6 +302,11 @@ never `overridden-settings`).
   XWayland screen. 10-system.sh installs `gnome-remote-desktop` (RDP, Settings → System → Remote Desktop → Desktop Sharing;
   iPad client = Microsoft Windows App). No GDM = no headless remote login, only sharing a logged-in session.
   AnyDesk 8.1.1 was installed by hand on the laptop.
+- **Steam + NVIDIA** (2026-12-01): `steam-installer`'s debconf warns "nvidia-driver-libs:i386 required" because the
+  `nvidia-driver` package is installed. Just press OK: the CUDA repo has no i386 builds (Debian's i386 550 wouldn't match
+  620), and Steam draws on Intel/Mesa (32-bit Mesa comes via `steam-libs-i386`). 64-bit games can use the MX570 A via
+  launch options `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only %command%`;
+  32-bit games stay on Intel. SteamOS itself was rejected: its installer wipes the whole disk (no dual boot).
 - **Ptyxis 48 can't draw images**: VTE 0.80 has sixel built in, but Ptyxis never calls
   `vte_terminal_set_enable_sixel` (DA1 reply `61;1;21;22;28`, no `4`), and VTE has no kitty graphics protocol.
 - Notebooks: jupytext.nvim's `output_extension = "auto"` makes it call `jupytext --to auto:...`, which fails on Colab
